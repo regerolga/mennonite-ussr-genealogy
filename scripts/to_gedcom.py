@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# to_gedcom.py --case-dir <дело> [--min-status single-source] [--out tree.ged]
+# to_gedcom.py --case-dir <case> [--min-status single-source] [--out tree.ged]
 import csv, sys, argparse
 from pathlib import Path
 ORDER = ["hypothesis", "single-source", "corroborated", "strongly-corroborated"]
@@ -14,7 +14,7 @@ ix = {pid: f"@I{n}@" for n, pid in enumerate(persons, 1)}
 fams, parents_of = {}, {}
 for r in rels:
     A, B = r["person_a_id"], r["person_b_id"]
-    if A not in persons or B not in persons: sys.exit(f"Неизвестный person_id в {r['relationship_id']}")
+    if A not in persons or B not in persons: sys.exit(f"Unknown person_id in {r['relationship_id']}")
     if r["relationship_type"] == "parent-child": parents_of.setdefault(B, set()).add(A)
     elif r["relationship_type"] == "spouse": fams.setdefault(tuple(sorted((A, B))), set())
 for child, ps in parents_of.items():
@@ -36,7 +36,7 @@ for pid, p in persons.items():
             if p.get(d): L.append(f"2 DATE {p[d]}")
             if p.get(pl): L.append(f"2 PLAC {p[pl]}")
     L.append(f"1 REFN {pid}")
-    if p.get("source_artifact_ids"): L.append(f"1 NOTE Источники: {p['source_artifact_ids']}")
+    if p.get("source_artifact_ids"): L.append(f"1 NOTE Sources: {p['source_artifact_ids']}")
     for k, f in famid.items():
         if pid in k: L.append(f"1 FAMS {f}")
         if pid in fams[k]: L.append(f"1 FAMC {f}")
@@ -47,4 +47,4 @@ for k, f in famid.items():
     for c in sorted(fams[k]): L.append(f"1 CHIL {ix[c]}")
 L.append("0 TRLR")
 out = Path(a.out or case / "tree.ged"); out.write_text("\n".join(L) + "\n", encoding="utf-8")
-print(f"{out}: {len(persons)} персон, {len(fams)} семей, связей {len(rels)} (статус >= {a.min_status})")
+print(f"{out}: {len(persons)} persons, {len(fams)} families, {len(rels)} links (status >= {a.min_status})")

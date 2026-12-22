@@ -1,75 +1,75 @@
 # mennonite-ussr-genealogy
 
-Скил для Claude: генеалогическое исследование меннонитских и российско-немецких семей, чей путь шёл из Западной Пруссии через Молочну, Поволжье и Am Trakt в Среднюю Азию, Сибирь и дальше по СССР.
+A Claude skill for genealogical research on Mennonite and Russian-German families whose path led from West Prussia through Molochna, the Volga region and Am Trakt to Central Asia, Siberia and on across the USSR.
 
-Это надстройка над скилом [ex-ussr-kinship-research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) Дениса Ширяева (MIT). Оттуда берутся методика, правила доказательности и реестры дела. Здесь добавлено:
+It extends the skill [ex-ussr-kinship-research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) by Denis Shiryaev (MIT), which provides the method, the evidence rules and the case registers. This repo adds:
 
-- чтение локальной копии базы GRanDMA (формат Brother's Keeper 7, смещения полей найдены вручную);
-- работа с ДНК-матчами при меннонитской эндогамии;
-- каталог источников: меннониты, российские немцы XX века, Средняя Азия, региональные архивы;
-- порядок разбора Record Matches в MyHeritage;
-- выгрузка в Google Sheets и GEDCOM;
-- технические грабли, на которые я наступила сама.
+- reading a local copy of the GRanDMA database (Brother's Keeper 7 format, field offsets found by hand);
+- working with DNA matches under Mennonite endogamy;
+- a source catalogue: Mennonites, Russian Germans in the 20th century, Central Asia, regional archives;
+- an order for going through Record Matches on MyHeritage;
+- export to Google Sheets and GEDCOM;
+- the technical traps I walked into myself.
 
-Скил вырос из моего собственного исследования. Персональные данные из него убраны.
+The skill grew out of my own research. Personal data has been removed.
 
-## Состав
+## Contents
 
 ```
 mennonite-ussr-genealogy/
-├── SKILL.md              инструкции для Claude
-├── README.md             этот файл
+├── SKILL.md              instructions for Claude
+├── README.md             this file
 └── scripts/
-    ├── gm.py             чтение записей GRanDMA, поиск, индекс событий
-    ├── anc.py            обход прямых предков → TSV
-    └── to_gedcom.py      реестры дела (CSV) → GEDCOM 5.5.1
+    ├── gm.py             reads GRanDMA records, search, event index
+    ├── anc.py            walks direct ancestors → TSV
+    └── to_gedcom.py      case registers (CSV) → GEDCOM 5.5.1
 ```
 
-## Установка
+## Installation
 
-**claude.ai / приложение Claude:** Settings → Capabilities → Skills → загрузить ZIP-архив целиком.
+**claude.ai / Claude app:** Settings → Capabilities → Skills → upload the whole ZIP archive.
 
-**Claude Code:** распаковать в `~/.claude/skills/` (личные скилы) или в `.claude/skills/` проекта.
+**Claude Code:** unpack into `~/.claude/skills/` (personal skills) or into the project's `.claude/skills/`.
 
-Базовый скил отдельно ставить не нужно: в начале сессии Claude сам клонирует его с GitHub. Для этого у Claude должен быть доступ к сети или к вашему компьютеру.
+You don't need to install the base skill separately: Claude clones it from GitHub at the start of a session. For that, Claude needs access to the network or to your computer.
 
-## Что понадобится
+## Requirements
 
-- Python 3.8+, сторонние библиотеки не нужны.
-- Для работы с GRanDMA — своя лицензионная копия базы (покупается на grandmaonline.org). Сама база в архив не входит и передавать её нельзя.
-- Для ДНК — сырые данные теста или доступ к своим аккаунтам на платформах.
+- Python 3.8+, no third-party libraries.
+- For GRanDMA: your own licensed copy of the database (sold at grandmaonline.org). The database itself is not included and may not be passed on.
+- For DNA: raw test data or access to your own accounts on the platforms.
 
-## Скрипты GRanDMA
+## GRanDMA scripts
 
-Проверены на редакции **gm2610** (октябрь 2026). На другой редакции смещения могут сдвинуться, поэтому начните с известной вам персоны:
+Tested on edition **gm2610** (October 2026). Offsets may shift in another edition, so start with a person you know:
 
 ```bash
-python3 scripts/gm.py /путь/к/базе person <GM#>     # персона, родители, события
-python3 scripts/gm.py /путь/к/базе index            # индекс событий, один раз (~0,5 ГБ проход)
-python3 scripts/gm.py /путь/к/базе find "Regehr Johann"
-python3 scripts/gm.py /путь/к/базе family <id>
-python3 scripts/anc.py /путь/к/базе <ваш GM#> --max-gen 15 --out предки.tsv
+python3 scripts/gm.py /path/to/db person <GM#>     # person, parents, events
+python3 scripts/gm.py /path/to/db index            # event index, once (~0.5 GB pass)
+python3 scripts/gm.py /path/to/db find "Regehr Johann"
+python3 scripts/gm.py /path/to/db family <id>
+python3 scripts/anc.py /path/to/db <your GM#> --max-gen 15 --out ancestors.tsv
 ```
 
-`anc.py` помечает тупики (у предка в базе нет родителей) и повторы: при эндогамии один и тот же человек встречается в древе под несколькими номерами Ахнентафеля.
+`anc.py` marks dead ends (the ancestor has no parents in the database) and repeats: under endogamy the same person appears in the tree under several Ahnentafel numbers.
 
-Что пока не расшифровано: смещение названия места в `BKLOCATE.DT7` (`gm.py place <id>` печатает сырую запись) и коды событий кроме рождения (1) и смерти (13). Если найдёте — откройте issue в этом репозитории.
+Not decoded yet: the offset of the place name in `BKLOCATE.DT7` (`gm.py place <id>` prints the raw record) and event codes other than birth (1) and death (13). If you find them, please open an issue in this repository.
 
 ## GEDCOM
 
 ```bash
-python3 scripts/to_gedcom.py --case-dir /путь/к/делу
-python3 scripts/to_gedcom.py --case-dir /путь/к/делу --min-status hypothesis --out черновик.ged
+python3 scripts/to_gedcom.py --case-dir /path/to/case
+python3 scripts/to_gedcom.py --case-dir /path/to/case --min-status hypothesis --out draft.ged
 ```
 
-По умолчанию гипотезы в файл не попадают. Перед импортом в MyHeritage или FamilySearch подумайте дважды: импорт меняет дерево.
+By default, hypotheses don't go into the file. Think twice before importing into MyHeritage or FamilySearch: an import changes the tree.
 
-## Ограничения
+## Limits
 
-- GRanDMA, семейные росписи и чужие деревья — компиляции. Скил считает их наводками, а не доказательством.
-- ДНК-совпадение указывает, где искать документы, но родства не доказывает.
-- Адреса архивов и процедуры запросов меняются. Перед отправкой их нужно проверить.
+- GRanDMA, family registers and other people's trees are compilations. The skill treats them as leads, not as proof.
+- A DNA match shows where to look for documents. It doesn't prove kinship.
+- Archive addresses and request procedures change. Check them before you send anything.
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Чтение локальной копии GRanDMA (формат Brother's Keeper 7, файлы *.DT7).
+"""Read a local copy of GRanDMA (Brother's Keeper 7 format, *.DT7 files).
 
-Смещения найдены эмпирически на редакции gm2610 (01.10.2026). На другой
-редакции сначала проверьте их на известной персоне:  gm.py <папка> person <GM#>
+Offsets were found empirically on edition gm2610 (1 October 2026). On another
+edition check them first on a person you know:  gm.py <folder> person <GM#>
 
-Использование:
-  gm.py <папка_базы> person <GM#>      — персона, родители, события
-  gm.py <папка_базы> family <id>       — семья: муж, жена, дети
-  gm.py <папка_базы> place <id>        — сырая запись места (найти смещение названия)
-  gm.py <папка_базы> find <подстрока>  — поиск по полному имени (медленно, полный проход)
-  gm.py <папка_базы> index             — построить индекс событий events.idx.tsv
+Usage:
+  gm.py <db_folder> person <GM#>      person, parents, events
+  gm.py <db_folder> family <id>       family: husband, wife, children
+  gm.py <db_folder> place <id>        raw place record (to find the name offset)
+  gm.py <db_folder> find <substring>  search by full name (slow, full pass)
+  gm.py <db_folder> index             build the event index events.idx.tsv
 
-Скрипт только читает файлы базы и ничего в них не пишет.
+The script only reads the database files and never writes to them.
 """
 import mmap, sys
 from pathlib import Path
 
 ENC = "latin1"
 LEN = {"BKPERSON": 741, "BKMARR": 808, "BKEVENT": 164, "BKLOCATE": 434}
-EVENT_TYPES = {1: "BIRT", 13: "DEAT"}  # остальные коды не расшифрованы
+EVENT_TYPES = {1: "BIRT", 13: "DEAT"}  # other codes are not decoded
 
 
 def _int(b):
@@ -48,7 +48,7 @@ class GM:
         return len(self._map(name)) // LEN[name]
 
     def raw(self, name, n):
-        """Запись номер n (нумерация с 1, как GM#)."""
+        """Record number n (counted from 1, like GM#)."""
         if n < 1 or n > self.count(name):
             return None
         L = LEN[name]
@@ -90,7 +90,7 @@ class GM:
                    "date": _str(r[26:38]), "place": _int(r[66:74])}
 
     def build_index(self, out=None):
-        """Индекс событий: один проход по BKEVENT (~0,5 ГБ), дальше поиск мгновенный."""
+        """Event index: one pass over BKEVENT (~0.5 GB), lookups are instant afterwards."""
         out = Path(out or self.dir / "events.idx.tsv")
         with open(out, "w", encoding="utf-8") as f:
             for e in self.iter_events():
@@ -121,26 +121,26 @@ def main():
     if cmd == "person":
         gm = int(args[0]); p = db.person(gm)
         if not p:
-            sys.exit(f"GM#{gm}: нет такой записи")
-        print(f"GM#{gm}  {p['name']}  (фамилия: {p['surname']}, имя: {p['given']})")
+            sys.exit(f"GM#{gm}: no such record")
+        print(f"GM#{gm}  {p['name']}  (surname: {p['surname']}, given name: {p['given']})")
         f, m = db.parents(gm)
-        for role, x in (("отец", f), ("мать", m)):
-            print(f"  {role}: " + (f"GM#{x} {db.person(x)['name']}" if x else "— нет в базе"))
+        for role, x in (("father", f), ("mother", m)):
+            print(f"  {role}: " + (f"GM#{x} {db.person(x)['name']}" if x else "not in the database"))
         idx = db.load_index()
         for tag, date, place in db.events(gm, idx if idx else None):
-            print(f"  {tag} {date}  место id {place}")
+            print(f"  {tag} {date}  place id {place}")
     elif cmd == "family":
         f = db.family(int(args[0]))
         if not f:
-            sys.exit("нет такой записи")
+            sys.exit("no such record")
         for role in ("husb", "wife"):
             x = f[role]
             print(f"{role}: " + (f"GM#{x} {db.person(x)['name']}" if x else "—"))
         for c in f["children"]:
-            print(f"  ребёнок GM#{c} {db.person(c)['name']}")
+            print(f"  child GM#{c} {db.person(c)['name']}")
     elif cmd == "place":
         r = db.raw("BKLOCATE", int(args[0]))
-        print(repr(r.decode(ENC, "replace")) if r else "нет такой записи")
+        print(repr(r.decode(ENC, "replace")) if r else "no such record")
     elif cmd == "find":
         q = " ".join(args).lower()
         for n in range(1, db.count("BKPERSON") + 1):
