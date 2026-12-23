@@ -1,11 +1,11 @@
 ---
 name: mennonite-ussr-genealogy
-description: "Genealogy of Mennonites and Russian Germans with a path into the USSR (Prussia → Russia → Volga region/Central Asia/Siberia): local GRanDMA database, DNA under endogamy, MyHeritage Record Matches, archives, case registers and GEDCOM. Extends ex-ussr-kinship-research."
+description: "Genealogy of Mennonites and Russian Germans with a path into the USSR (Prussia, Volga region, Central Asia, Siberia): which archives to ask and in what order, local GRanDMA database, DNA matches under endogamy, MyHeritage Record Matches, case registers, GEDCOM. Use when the user researches such a family, asks 'where do I look for my ancestors', 'which archives should I write to', 'make a list of archives', mentions a GM number, GRanDMA, Mennonite or Russian-German ancestors, deportation or special settlement. Extends ex-ussr-kinship-research, which alone covers other ex-USSR families."
 ---
 
 # Genealogy of Mennonites and Russian Germans (USSR)
 
-This extends the public skill **ex-ussr-kinship-research** (Denis Shiryaev, MIT). The method, the evidence rules, the case registers and the base scripts come from there. Here is what the base skill doesn't have: work with Mennonite databases (above all a local copy of GRanDMA), sources on Mennonites and Russian Germans, the specifics of DNA under endogamy, and export of the result to Google Sheets and GEDCOM.
+This extends the public skill **ex-ussr-kinship-research** (Denis Shiryaev, MIT). The method, the evidence rules, the case registers and the base scripts come from there. Here is what this one adds: a method for building the list of archives for a family, work with a local copy of GRanDMA, more sources on Mennonites and Russian Germans, the specifics of DNA under endogamy, and export of the result to Google Sheets and GEDCOM. The base skill has its own file on this community, `references/mennonites-russian-germans.md`: read it together with section 4.
 
 The skill grew out of a real family research project. All figures and observations below were tested in practice, personal data has been removed.
 
@@ -61,6 +61,8 @@ Useful moves:
 
 ## 4. Sources (in addition to `seed-sources.md` of the base skill)
 
+**"Where do I look?", "which archives do I write to?"** Build a list for this family with [references/archive-source-list.md](references/archive-source-list.md): question → record → office that created it → who holds it today → official check → order of requests. The catalogue below is raw material for that list, not the answer.
+
 First read the catalogue of the base skill (Open List, OBD Memorial, Pamyat Naroda, FamilySearch, AHSGR, Wolgadeutsche, Yandex archive search). Below is what it doesn't have. Check access and procedure when you use a source and record it in `search-log.csv`.
 
 **Mennonites**
@@ -74,8 +76,9 @@ First read the catalogue of the base skill (Open List, OBD Memorial, Pamyat Naro
 - Context: the Mennonite Great Trek to Turkestan, 1880–1882 (Claas Epp's group). Births in Tashkent in the early 1880s fit this chronology. That is a check, not a fact.
 
 **Russian Germans in the 20th century (deportations, labour army, special settlement)**
+- **Warning for users in Russia:** in April 2026 the Russian Supreme Court designated Memorial "extremist", and taking part in its activities can be prosecuted there. Before you suggest its databases, donations, contact or reposts to somebody who lives in or travels to Russia, say so and let them decide. State archives and regional Books of Memory are the alternative.
 - Open List and Memorial: search all variants of the surname (Cyrillic and Latin, with and without the soft sign).
-- DRK-Suchdienst (Munich): fates of Russian Germans, requests about deportation, special settlement, labour army.
+- DRK-Suchdienst has two offices. Hamburg holds the files on emigration and admission of Russian Germans (applicant indexes, correspondence, family details). Munich handles people missing since the Second World War. Address the request to the right one, contacts at drk-suchdienst.de.
 - Bundesverwaltungsamt: a copy of one's own late-resettler file (Art. 15 GDPR). Check the procedure at bva.bund.de before applying.
 - If several men of a family died on the same date in 1937–1938, check the repression databases (Open List, Memorial, the Book of Memory of Kazakhstan). Conclude repression only from a document.
 
@@ -99,16 +102,15 @@ First read the catalogue of the base skill (Open List, OBD Memorial, Pamyat Naro
 
 - **Google Sheets**: one spreadsheet, "Genealogy case", with a tab per register (persons, artifacts, claims, relationships, search-log, research-state). The CSV files in the case folder are the source of truth, the spreadsheet is a mirror. Don't translate statuses and ids.
 - **Extra columns in `person-register.csv`** (allowed by the base skill's audit): `sex` (M/F/U), `birth_date`, `birth_place`, `death_date`, `death_place`. Dates in GEDCOM format (`24 MAY 1905`, `ABT 1923`), places in the historical form at the date of the event.
-- **Link types** in `relationship-register.csv`: `parent-child` (A = parent, B = child) and `spouse`. Grandparent–grandchild only as a chain of edges.
-- **GEDCOM**: `scripts/to_gedcom.py`. By default the file takes links with a status from `single-source` up, hypotheses stay out; `--min-status hypothesis` is for working previews only. Write `preferred_label` as "Surname Given-name Patronymic": the script takes the first word as the surname.
+- **Link types** in `relationship-register.csv`: `parent-of` (A = parent, B = child) and `spouse-of`, as in the base skill; older cases with `parent-child` and `spouse` still export. Grandparent–grandchild only as a chain of edges.
+- **GEDCOM**: `scripts/to_gedcom.py`. By default the file takes links with a status from `single-source` up, hypotheses stay out; `--min-status hypothesis` is for working previews only. Write `preferred_label` as "Surname Given-name Patronymic": the script takes the first word as the surname. People who may be alive (no death date, `living_status` not `deceased`, not born more than 110 years ago) go out as "Living" without dates, places or sources. Fill in `living_status` for ancestors with unknown dates. `--include-living` is only for a file that stays with the user.
 - Ask the user before importing into MyHeritage/FamilySearch: an import changes their tree.
 
 ## 7. Requests and correspondence
 
-- Draft an archive request or a letter to a match only when the user is about to send it. In the case plan keep a line "candidate for a request: archive, what to ask, what to attach".
+- Draft an archive request or a letter to a match only when the user is about to send it. Until then the candidate is a row in the archive source list (section 4).
 - The user sends it. Before that, check the archive's procedure (address, fee, required documents).
 - Requests about relatives need proof of kinship along the whole chain (birth certificates). Ask once which ones are at hand.
-- Typical addressees: regional state archives, civil registry archives of Uzbekistan, Tajikistan, Kyrgyzstan and Kazakhstan, the BVA, DRK-Suchdienst.
 - Replies from matches arrive both by email and in the platforms' internal mail: check both.
 
 ## 8. Paid resources
